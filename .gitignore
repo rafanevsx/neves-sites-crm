@@ -1,0 +1,30 @@
+# dependências
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# variáveis de ambiente (nunca comite chaves)
+.env*
+!.env.example
+
+# vercel e supabase local
+.vercel
+supabase/.temp
+supabase/.branches
+
+# sistema
+.DS_Store
+*.pem
+npm-debug.log*
+
+# prints de verificação (locais)
+/.prints/
+
+# contexto de design local
+PRODUCT.md
+.impeccable/

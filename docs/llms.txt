@@ -1,0 +1,50 @@
+# Painel de gestão para quem vende sites
+
+> Painel (CRM) open source, em português do Brasil, para freelancers e pequenos estúdios que criam e mantêm sites: clientes, monitoramento dos sites a cada 5 minutos, mensalidades que geram cobranças sozinhas (com mensagem pronta no WhatsApp), funil de vendas, gerador de contrato em PDF, assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor. Next.js 16 + Supabase + Vercel, planos grátis. Licença MIT.
+
+Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md (este arquivo fica em docs/llms.txt), passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
+
+## Comece aqui
+
+- [Roteiro de instalação para IA](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/com-ia.md): do zero ao painel no ar, com passos marcados [HUMANO] e [TERMINAL], checagens e problemas comuns
+- [README](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/README.md): o que é, o que faz, telas e começo rápido
+- [Guia para IAs de código (AGENTS.md)](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/AGENTS.md): mapa das pastas, banco, convenções e regras que não podem ser quebradas
+
+## Documentação
+
+- [Recursos](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/recursos.md): tudo o que cada tela faz
+- [Índice da documentação](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/README.md)
+- [Instalação passo a passo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/passo-a-passo.md): o mesmo caminho, escrito para pessoas
+- [Rodar no computador](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/no-computador.md): Supabase local, dados de exemplo e comandos
+- [Arquitetura](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/arquitetura.md): peças, pastas, fluxo dos dados e diagramas
+- [Segurança](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/seguranca.md): um dono só, RLS, 2FA, chaves
+- [Inteligência artificial](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/ia.md): assistente, conector MCP e proteção da chave
+- [Personalizar](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/personalizar.md): marca, cor, mensagem, ícones e animações
+- [Limites e perguntas frequentes](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/limites-e-perguntas.md)
+
+## Banco de dados (rodar em ordem)
+
+- [0001_base.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0001_base.sql): perfis, configurações, um dono só, is_admin(), RLS
+- [0002_clientes_vendas.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0002_clientes_vendas.sql): clientes, anotações, funil
+- [0003_sites_financeiro.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0003_sites_financeiro.sql): sites, mensalidades, cobranças
+- [0004_monitoramento.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0004_monitoramento.sql): checagens, incidentes, pg_cron e pg_net
+- [0005_storage.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0005_storage.sql): pasta de imagens da marca
+- [0006_graficos.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0006_graficos.sql): agregações dos gráficos
+- [0007_sem_anonimos.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0007_sem_anonimos.sql): conta anônima nunca vira dona
+- [0008_ia.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0008_ia.sql): chave de IA no Vault, ferramentas de leitura, códigos do conector MCP
+- [0009_assistente_nome.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0009_assistente_nome.sql): nome do assistente e versao_painel()
+- [0010_contrato.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0010_contrato.sql): gerador de contrato (dados do contratado e do contratante, contratos salvos)
+- [seed.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/seed.sql): linha de configurações
+
+## Peças principais
+
+- [Função de monitoramento](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/functions/monitorar/index.ts): Edge Function publicada com --no-verify-jwt
+- [Variáveis de ambiente](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/.env.example): só as duas públicas
+- [Verificação da instalação](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/scripts/verificar.mjs): npm run verificar, sem segredos
+
+## Opcional
+
+- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/llms-full.txt): este índice, o roteiro de instalação, a arquitetura e o AGENTS.md juntos
+- [Dados de exemplo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/exemplo/seed-exemplo.sql): só para projeto de teste
+- [Demonstração pública](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/demo-publica.md): para quem mantém o projeto, não para a instalação do aluno
+- [Como contribuir](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/.github/CONTRIBUTING.md)

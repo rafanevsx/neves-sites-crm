@@ -1,0 +1,19 @@
+name: Sugestão
+description: Uma ideia para deixar o painel melhor.
+labels: ["sugestão"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve?
+      placeholder: "Toda vez que um cliente atrasa eu preciso ..."
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como você imagina?
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Hoje você faz como?

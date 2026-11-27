@@ -1,0 +1,562 @@
+# Painel de gestão para quem vende sites
+
+> Painel (CRM) open source, em português do Brasil, para freelancers e pequenos estúdios que criam e mantêm sites: clientes, monitoramento dos sites a cada 5 minutos, mensalidades que geram cobranças sozinhas (com mensagem pronta no WhatsApp), funil de vendas, gerador de contrato em PDF, assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor. Next.js 16 + Supabase + Vercel, planos grátis. Licença MIT.
+
+Para colocar no ar pela primeira vez, siga o roteiro docs/instalacao/com-ia.md (este arquivo fica em docs/llms.txt), passo a passo, com checagem depois de cada passo. Nunca peça para a pessoa colar segredos no chat (senha do banco, chave secreta, chave de IA, código do conector, token do Telegram). O painel usa só duas variáveis públicas: NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Demonstração aberta: https://painel-open-source.vercel.app
+
+## Comece aqui
+
+- [Roteiro de instalação para IA](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/com-ia.md): do zero ao painel no ar, com passos marcados [HUMANO] e [TERMINAL], checagens e problemas comuns
+- [README](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/README.md): o que é, o que faz, telas e começo rápido
+- [Guia para IAs de código (AGENTS.md)](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/AGENTS.md): mapa das pastas, banco, convenções e regras que não podem ser quebradas
+
+## Documentação
+
+- [Recursos](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/recursos.md): tudo o que cada tela faz
+- [Índice da documentação](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/README.md)
+- [Instalação passo a passo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/passo-a-passo.md): o mesmo caminho, escrito para pessoas
+- [Rodar no computador](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/instalacao/no-computador.md): Supabase local, dados de exemplo e comandos
+- [Arquitetura](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/arquitetura.md): peças, pastas, fluxo dos dados e diagramas
+- [Segurança](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/seguranca.md): um dono só, RLS, 2FA, chaves
+- [Inteligência artificial](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/ia.md): assistente, conector MCP e proteção da chave
+- [Personalizar](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/personalizar.md): marca, cor, mensagem, ícones e animações
+- [Limites e perguntas frequentes](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/limites-e-perguntas.md)
+
+## Banco de dados (rodar em ordem)
+
+- [0001_base.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0001_base.sql): perfis, configurações, um dono só, is_admin(), RLS
+- [0002_clientes_vendas.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0002_clientes_vendas.sql): clientes, anotações, funil
+- [0003_sites_financeiro.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0003_sites_financeiro.sql): sites, mensalidades, cobranças
+- [0004_monitoramento.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0004_monitoramento.sql): checagens, incidentes, pg_cron e pg_net
+- [0005_storage.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0005_storage.sql): pasta de imagens da marca
+- [0006_graficos.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0006_graficos.sql): agregações dos gráficos
+- [0007_sem_anonimos.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0007_sem_anonimos.sql): conta anônima nunca vira dona
+- [0008_ia.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0008_ia.sql): chave de IA no Vault, ferramentas de leitura, códigos do conector MCP
+- [0009_assistente_nome.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0009_assistente_nome.sql): nome do assistente e versao_painel()
+- [0010_contrato.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/migrations/0010_contrato.sql): gerador de contrato (dados do contratado e do contratante, contratos salvos)
+- [seed.sql](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/seed.sql): linha de configurações
+
+## Peças principais
+
+- [Função de monitoramento](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/functions/monitorar/index.ts): Edge Function publicada com --no-verify-jwt
+- [Variáveis de ambiente](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/.env.example): só as duas públicas
+- [Verificação da instalação](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/scripts/verificar.mjs): npm run verificar, sem segredos
+
+## Opcional
+
+- [Guia completo num arquivo só](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/llms-full.txt): este índice, o roteiro de instalação, a arquitetura e o AGENTS.md juntos
+- [Dados de exemplo](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/supabase/exemplo/seed-exemplo.sql): só para projeto de teste
+- [Demonstração pública](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/docs/demo-publica.md): para quem mantém o projeto, não para a instalação do aluno
+- [Como contribuir](https://raw.githubusercontent.com/d1g4odev/painel-crm-sites/main/.github/CONTRIBUTING.md)
+
+---
+
+<!-- arquivo: docs/instalacao/com-ia.md -->
+
+# Configuração guiada por IA (runbook)
+
+Este arquivo é um roteiro para uma IA (Claude, ChatGPT, Cursor, Claude Code ou outra) **executar ou guiar uma pessoa iniciante** a colocar no ar o "Painel de gestão para quem vende sites" pela primeira vez. Repositório: https://github.com/d1g4odev/painel-crm-sites
+
+Resultado final: o painel no ar na Vercel, com banco no Supabase, monitoramento de sites a cada 5 minutos, a conta do dono criada e a marca da pessoa aplicada. Tempo: 30 a 45 minutos.
+
+---
+
+## 0. Regras para a IA que está guiando
+
+1. **Fale em português do Brasil, simples, um passo por vez.** Espere a pessoa confirmar ("feito", "deu certo") antes do próximo passo. Depois de cada passo, faça a **checagem** indicada e só avance se o resultado bater.
+2. **Passos marcados com [HUMANO]** só a pessoa pode fazer: criar contas, clicar em painéis, pagar, copiar chaves, confirmar e-mail. Diga exatamente onde clicar.
+3. **Nunca peça para a pessoa colar segredos no chat.** Isso inclui: senha do banco, chave secreta (`sb_secret_...` ou `service_role`), chave de IA, código do conector (`pcrm_...`), token do Telegram. Oriente a colar direto no lugar certo (painel do Supabase, Vercel, `.env.local`, tela de Configurações). A **URL do projeto** e a **chave publicável** (`sb_publishable_...`) não são segredo e podem aparecer.
+4. **O painel nunca usa a chave secreta.** Se a pessoa estiver prestes a colocar uma chave `sb_secret_...` ou `service_role` em variável de ambiente, pare e corrija.
+5. **Não edite as migrations.** Rode na ordem. Mudança de banco é sempre migration nova (ver `AGENTS.md`).
+6. Se você tem terminal (Claude Code, Cursor, Codex), pode rodar os comandos marcados como **[TERMINAL]**. Se não tem, entregue o comando para a pessoa rodar ou use o caminho pelo site.
+7. Em caso de erro, procure na seção **Problemas comuns** no fim deste arquivo antes de improvisar.
+
+Referências: visão geral em `README.md`, regras do código em `AGENTS.md`, demonstração em https://painel-open-source.vercel.app
+
+---
+
+## 1. Pré-requisitos [HUMANO]
+
+Contas gratuitas (a pessoa cria, se ainda não tiver):
+
+- GitHub: https://github.com
+- Supabase: https://supabase.com
+- Vercel: https://vercel.com (entrar com o GitHub)
+
+Só se for rodar comandos no computador: **Node.js 20 ou mais novo** (https://nodejs.org) e o terminal.
+
+**Checagem:** a pessoa consegue entrar nos três sites. Se tiver Node: `node -v` mostra `v20` ou maior.
+
+## 2. Criar o projeto no Supabase [HUMANO]
+
+1. https://supabase.com/dashboard > **New project**.
+2. Nome: `meu-painel` (ou outro). **Database password**: forte; a pessoa guarda num lugar seguro (não no chat).
+3. **Region: South America (São Paulo)**.
+4. **Create new project** e esperar uns 2 minutos.
+5. Anotar o **Project ref**: o código na URL do painel (`https://supabase.com/dashboard/project/<REF>`). Não é segredo.
+
+**Checagem:** o projeto aparece como ativo (sem "Setting up").
+
+## 3. Criar o banco (migrations)
+
+Rodar **todas** as migrations de `supabase/migrations/`, **nesta ordem**, e depois o `supabase/seed.sql`:
+
+```
+0001_base.sql
+0002_clientes_vendas.sql
+0003_sites_financeiro.sql
+0004_monitoramento.sql
+0005_storage.sql
+0006_graficos.sql
+0007_sem_anonimos.sql
+0008_ia.sql
+0009_assistente_nome.sql
+0010_contrato.sql
+supabase/seed.sql
+```
+
+### Caminho A: pelo site (sem terminal) [HUMANO]
+
+1. No Supabase: **SQL Editor** > **New query**.
+2. Abrir o arquivo da migration (no GitHub, botão **Raw**, ou no computador), copiar **tudo**, colar e clicar em **Run**. Deve aparecer "Success. No rows returned".
+3. Repetir para cada arquivo, na ordem. Por último o `supabase/seed.sql`.
+
+### Caminho B: pelo terminal [TERMINAL]
+
+Na pasta do projeto (clonada do GitHub):
+
+```bash
+npm install
+npx supabase login                         # abre o navegador [HUMANO]
+npx supabase link --project-ref <REF>      # pede a senha do banco: a pessoa digita no terminal, não no chat
+npx supabase db push --include-seed        # roda 0001..0010 e o seed.sql
+```
+
+**Checagem (SQL Editor):**
+
+```sql
+select public.versao_painel();   -- esperado: 10
+select count(*) from public.settings;   -- esperado: 1
+```
+
+## 4. Conferir pg_cron e pg_net
+
+A migration 0004 liga as duas extensões sozinha. Só confira:
+
+```sql
+select extname from pg_extension where extname in ('pg_cron', 'pg_net');   -- esperado: as duas
+select jobname, schedule from cron.job;   -- esperado: monitorar-sites, gerar-cobrancas, limpar-checagens
+```
+
+Se faltar alguma: **Database > Extensions** [HUMANO], ativar `pg_cron` e `pg_net`, e rodar a `0004_monitoramento.sql` de novo.
+
+## 5. Publicar a função de monitoramento (Edge Function)
+
+A função `monitorar` testa os sites. Ela precisa ser publicada **com Verify JWT desligado** (quem chama é o relógio do banco, sem login; a função confere uma senha própria guardada no cofre).
+
+### Pelo terminal [TERMINAL]
+
+```bash
+npx supabase functions deploy monitorar --no-verify-jwt
+```
+
+### Pelo site [HUMANO]
+
+1. **Edge Functions > Deploy a new function > Via Editor**, nome `monitorar`.
+2. Apagar o exemplo, colar todo o conteúdo de `supabase/functions/monitorar/index.ts`, **Deploy**.
+3. **Edge Functions > monitorar > Details**: **desligar Verify JWT** e salvar.
+
+**Checagem:** `curl -X POST https://<REF>.supabase.co/functions/v1/monitorar` responde `401` com o texto `Não autorizado.` (publicada e protegida). `404` = não publicada.
+
+## 6. Guardar endereço e senha do monitoramento no cofre (Vault)
+
+No **SQL Editor** (trocar `<REF>`):
+
+```sql
+select vault.create_secret('https://<REF>.supabase.co/functions/v1/monitorar', 'monitor_url');
+select vault.create_secret(encode(extensions.gen_random_bytes(24), 'hex'), 'monitor_secret');
+```
+
+A segunda linha gera uma senha aleatória dentro do banco. Ninguém precisa copiar nem ver.
+
+**Checagem:**
+
+```sql
+select name from vault.secrets where name in ('monitor_url', 'monitor_secret');   -- esperado: as duas
+select public.disparar_monitoramento();
+-- espere uns 20 segundos:
+select status_code, content from net._http_response order by id desc limit 1;
+-- esperado: 200 e algo como {"checados":0,"no_ar":0,"fora_do_ar":0} (zero sites por enquanto é normal)
+```
+
+## 7. Ajustar o login [HUMANO]
+
+1. **Authentication > Sign In / Providers > Email**: deixar ligado. **Confirm email** ligado é o mais seguro (a pessoa confirma o próprio e-mail no primeiro acesso).
+2. **Anonymous sign-ins: desligado** (é o padrão; só a demonstração pública usa).
+3. A **Site URL** é ajustada no passo 10, depois que o endereço da Vercel existir.
+
+## 8. Colocar no ar na Vercel [HUMANO]
+
+Pegar no Supabase (**Project Settings**):
+
+| Variável | Onde | Segredo? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | **Data API > Project URL** (ex.: `https://abcd1234.supabase.co`) | não |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | **API Keys > Publishable key** (começa com `sb_publishable_`) | não |
+
+Jeito rápido: o botão **Deploy** do README (`https://vercel.com/new/clone?repository-url=https://github.com/d1g4odev/painel-crm-sites&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). A Vercel copia o repositório para o GitHub da pessoa e pede as duas variáveis.
+
+Jeito manual: fork no GitHub > Vercel **Add New > Project** > escolher o repositório > **Environment Variables** com as duas > **Deploy**.
+
+Não adicionar nenhuma outra variável. Em especial, **nenhuma chave secreta**.
+
+**Checagem:** o deploy termina "Ready" e o endereço (`https://<nome>.vercel.app`) abre a tela de login do painel.
+
+## 9. (Opcional) Rodar no computador e conferir tudo [TERMINAL]
+
+```bash
+cp .env.example .env.local     # a pessoa cola as duas variáveis do passo 8 no arquivo (não no chat)
+npm install
+npm run verificar              # confere variáveis, conexão, migrations, conta do dono e a função
+npm run dev                    # http://localhost:3000
+```
+
+`npm run verificar` não usa segredo nenhum e explica em português o que falta.
+
+## 10. Primeira conta (o dono) [HUMANO]
+
+1. No Supabase, **Authentication > URL Configuration > Site URL** = endereço da Vercel (ex.: `https://meu-painel.vercel.app`). Salvar.
+2. Abrir `https://<endereço>/criar-conta`, cadastrar e-mail e senha. Se **Confirm email** estiver ligado, abrir o e-mail e confirmar.
+3. **A primeira conta vira a dona e o cadastro fecha na hora** (trava no banco).
+
+**Checagem:** a pessoa entra e cai em **Configurações**. `npm run verificar` mostra "Conta do dono criada (cadastro fechado)". Ou no SQL: `select public.cadastro_aberto();` → `false`.
+
+## 11. Personalizar a marca [HUMANO]
+
+Em **Configurações**: nome do estúdio, seu nome, logo, foto, **cor principal** (o painel inteiro muda na hora), WhatsApp, chave Pix e o texto da mensagem de cobrança (campos `{nome}`, `{descricao}`, `{valor}`, `{vencimento}`, `{competencia}`, `{pix}`, `{empresa}`). Clicar em **Salvar configurações**.
+
+Depois: ativar a **verificação em duas etapas** (Configurações > Verificação em duas etapas, com um app autenticador).
+
+**Checagem:** o nome e a cor aparecem no menu e na tela de login.
+
+## 12. Primeiros dados [HUMANO]
+
+Cadastrar um cliente, um site dele (com monitoramento ligado) e uma mensalidade. Em até 5 minutos o site ganha status.
+
+**Checagem:** tela **Sites** mostra "Monitoramento automático ligado" e o site com "No ar" ou "Fora do ar".
+
+## 13. (Opcional) Ligar o assistente de IA [HUMANO]
+
+1. Criar uma chave de API no provedor escolhido (Claude: https://platform.claude.com/settings/keys; também ChatGPT, Gemini, DeepSeek ou OpenRouter). Recomendar **limite de gasto** na conta do provedor.
+2. **Configurações > Inteligência artificial**: escolher provedor e modelo (sugestão para Claude: `claude-sonnet-5-5`; mais barato: `claude-haiku-5-5`), **colar a chave no campo da tela** (nunca no chat), **Salvar**, **Testar conexão**.
+3. Opcional: dar um nome ao assistente ("Nome do assistente", ex.: Bia, Max).
+
+**Checagem:** "Testar conexão" mostra "Conexão funcionando". O botão do robô (canto inferior direito) abre o chat e "Quem está me devendo agora?" traz números do painel.
+
+A chave fica cifrada no Vault e nunca volta para a tela (só os 4 últimos caracteres).
+
+## 14. (Opcional) Conectar o painel ao Claude, ChatGPT ou Cursor [HUMANO]
+
+1. **Configurações > Conectar ao Claude, ChatGPT ou Cursor**: nome da conexão > **Criar conexão**. O código `pcrm_...` aparece **uma vez**: copiar direto para o app (não para o chat).
+2. Seguir a aba do app na própria tela (tem botão de copiar):
+   - Claude: Configurações > Conectores > Adicionar conector personalizado, URL `https://<endereço>/api/mcp/<código>`.
+   - Claude Code [TERMINAL]: `claude mcp add --transport http painel https://<endereço>/api/mcp --header "Authorization: Bearer <código>"` (a pessoa troca `<código>` no próprio terminal).
+   - ChatGPT: modo desenvolvedor > Conectores > Criar, mesma URL do Claude.
+   - Cursor: `.cursor/mcp.json` com a URL `https://<endereço>/api/mcp` e o cabeçalho `Authorization: Bearer <código>`.
+
+Pelo conector a IA só **lê**. Código vazado: **Revogar** na mesma tela.
+
+**Checagem:** no app conectado, "use o painel e me diga o resumo do mês" traz os números.
+
+## 15. (Opcional) Aviso no Telegram quando um site cair [HUMANO]
+
+1. No Telegram, falar com **@BotFather**, `/newbot`, guardar o **token** (segredo).
+2. Mandar uma mensagem para o bot novo e abrir `https://api.telegram.org/bot<TOKEN>/getUpdates` no navegador; o número em `"chat":{"id":` é o **chat id**.
+3. Guardar como **segredos da função** (nunca no banco, nunca no código): **Edge Functions > Secrets** com `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`, ou [TERMINAL] `npx supabase secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=...` digitado pela pessoa.
+
+**Checagem:** cadastrar um site de teste com endereço inexistente (ex.: `https://teste.invalid`); em até 10 minutos chega "Fora do ar: ...".
+
+---
+
+## 16. Checklist final
+
+- [ ] `select public.versao_painel();` = 10
+- [ ] `cron.job` tem `monitorar-sites`, `gerar-cobrancas`, `limpar-checagens`
+- [ ] `vault.secrets` tem `monitor_url` e `monitor_secret`
+- [ ] Função `monitorar` responde 401 sem senha e 200 pelo `disparar_monitoramento()`
+- [ ] Vercel com **só** as duas variáveis `NEXT_PUBLIC_*`
+- [ ] Site URL do Supabase = endereço da Vercel
+- [ ] Conta do dono criada, cadastro fechado, 2FA ativa
+- [ ] Marca e cor aplicadas
+- [ ] (Opcional) IA testada, conector funcionando, Telegram avisando
+
+---
+
+## Problemas comuns
+
+| Sintoma | Causa provável | Como resolver |
+|---|---|---|
+| `extension "pg_cron" is not available` ou erro na 0004 | Extensão desligada | **Database > Extensions**: ligar `pg_cron` e `pg_net`; rodar a 0004 de novo |
+| `relation "public.xxx" does not exist` | Migration fora de ordem ou pulada | Rodar as que faltam na ordem do passo 3 |
+| `already exists` ao rodar migration | Ela já tinha rodado | Seguir para a próxima; `select public.versao_painel()` mostra até onde foi (se a função não existir, ainda falta a 0009; se mostrar 9, falta a 0010) |
+| Tela de login em loop ou "Invalid API key" | Variável errada na Vercel | Conferir as duas do passo 8 (sem espaço, sem aspas) e fazer **Redeploy** |
+| "Cadastro fechado" ao criar a conta | Já existe um dono | Entrar com a conta existente. Para recomeçar: **Authentication > Users**, apagar o usuário |
+| E-mail de confirmação leva para `localhost` | Site URL não ajustada | Passo 10, item 1 |
+| Sites sem status depois de 10 minutos | Função não publicada, Verify JWT ligado ou cofre vazio | Passos 5 e 6; ver `select status_code, content from net._http_response order by id desc limit 5;` (401 = senha do cofre diferente ou JWT ligado; 404 = função não publicada) |
+| "Testar conexão" diz chave recusada | Chave errada ou sem saldo | Gerar outra chave no provedor, conferir créditos, colar de novo na tela |
+| "O provedor não reconheceu o modelo" | Nome do modelo errado | Usar um nome da lista sugerida |
+| Conector responde 401 | Código errado ou revogado | Criar conexão nova e trocar no app |
+| Tudo parou de funcionar depois de dias parado | Plano grátis do Supabase pausa projetos inativos | No Supabase, **Restore project** |
+| Perdeu o celular da 2FA | | **Authentication > Users** > usuário > remover o fator MFA; entrar e ativar de novo |
+
+---
+
+<!-- arquivo: docs/arquitetura.md -->
+
+# Arquitetura
+
+Como o painel é montado, onde fica cada coisa e por onde os dados passam. Para regras de código (o que não pode ser quebrado), veja [`AGENTS.md`](../AGENTS.md).
+
+## Peças
+
+| Peça | Onde roda | Papel |
+|---|---|---|
+| **Next.js 16** (App Router, React 19, TypeScript, Tailwind 4) | Vercel (região `gru1`, São Paulo) | Telas, server actions, rotas de API (`/api/exportar`, `/api/ia/chat`, `/api/mcp`) |
+| **Supabase Postgres** | Supabase | Todos os dados. A segurança é a **RLS**: cada tabela só abre para `is_admin()` |
+| **Supabase Auth** | Supabase | Login por e-mail e senha, 2FA (TOTP), a primeira conta vira a dona |
+| **Supabase Storage** | Supabase | Logo e fotos (bucket `marca`) |
+| **pg_cron + pg_net** | Dentro do banco | Relógio: monitoramento a cada 5 min, cobranças do mês e limpeza diárias |
+| **Edge Function `monitorar`** | Supabase (Deno) | Abre cada site, mede o tempo, grava o resultado, avisa no Telegram |
+| **Vault** | Dentro do banco | Segredos: endereço e senha do monitoramento, chave de IA do dono |
+| **@react-pdf/renderer** | Navegador (baixado só no clique) | PDF do contrato, a partir do mesmo modelo da tela (`src/lib/contrato/modelo.ts`) |
+| **Provedor de IA** (opcional) | Anthropic, OpenAI, Google, DeepSeek ou OpenRouter | Responde o assistente, com a chave do próprio dono |
+
+O navegador só conhece duas variáveis públicas: `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. A chave secreta do Supabase **não é usada** pelo app.
+
+## Visão geral
+
+```mermaid
+flowchart LR
+  pessoa([Dono do painel]) --> next[Next.js na Vercel]
+  next -- "sessão do dono (RLS)" --> db[(Postgres)]
+  next --> auth[Supabase Auth]
+  next -- "logo e fotos" --> storage[Storage]
+  cron[pg_cron] -- "a cada 5 min" --> net[pg_net] --> fn[Edge Function monitorar]
+  fn -- "abre cada site" --> sites[(Sites dos clientes)]
+  fn -- "grava checagens" --> db
+  fn -. "opcional" .-> tg[Telegram]
+  next -. "opcional: chave do dono" .-> ia[Provedor de IA]
+  apps([Claude / ChatGPT / Cursor]) -. "MCP, só leitura" .-> next
+```
+
+## Pastas
+
+```
+.
+├── src/                  o app (Next.js)
+│   ├── app/              rotas: (painel)/ telas com login, entrar, criar-conta, demo, api/
+│   ├── components/       interface, uma pasta por área (clientes, sites, financeiro, vendas, config, ia, demo, shell, graficos, movimento) + peças gerais na raiz (ui, Formulario, Icone, Icone3D)
+│   ├── lib/              regras: actions/ (escritas), supabase/ (clientes e guarda do admin), ia/, mcp/, format, whatsapp, tema, monitor
+│   └── proxy.ts          o "middleware" do Next 16: protege todas as páginas
+├── supabase/             tudo do banco
+│   ├── migrations/       0001..0010, rodar em ordem
+│   ├── functions/        Edge Function monitorar
+│   ├── seed.sql          linha de configurações
+│   ├── exemplo/          dados fictícios para estudar (seed-exemplo.sql)
+│   └── demo-publica/     SQL só da demonstração aberta (quem mantém o projeto)
+├── public/               imagens servidas pelo app (ícones 3D, robô, capa, textura)
+├── previa/               prévia estática: dois cliques em index.html
+├── docs/                 documentação, imagens do README, arte-fonte, CHANGELOG e llms.txt / llms-full.txt (índice para IAs)
+├── scripts/              verificar.mjs, previa/ (gerador da prévia), docs/ (llms-full), demo-publica/ (SQL da demo)
+├── .github/              modelos de issue e PR, CI, CONTRIBUTING.md, SECURITY.md
+├── .claude/CLAUDE.md     só importa o AGENTS.md (para o Claude Code)
+└── AGENTS.md             guia para IAs de código
+```
+
+Cada tela do painel é um componente de servidor em `src/app/(painel)/...` que lê o banco com a sessão do dono. Toda escrita é uma **server action** em `src/lib/actions/`, que começa com `assertAdmin()`, valida os campos e termina em `revalidar()`.
+
+## Segurança em camadas
+
+```mermaid
+flowchart TB
+  req[Requisição] --> proxy["src/proxy.ts: tem sessão?"]
+  proxy -- não --> entrar[/entrar/]
+  proxy -- sim --> tela[Tela ou action]
+  tela --> guarda["requireAdmin() / assertAdmin()"]
+  guarda --> rls["RLS no banco: is_admin() + aal2 se houver 2FA"]
+```
+
+Mesmo que alguém pule o app e fale direto com a API do Supabase, a RLS barra. Detalhes em [Segurança](seguranca.md).
+
+## Monitoramento dos sites
+
+```mermaid
+sequenceDiagram
+  participant C as pg_cron
+  participant B as Banco
+  participant F as Edge Function
+  participant S as Site do cliente
+  C->>B: disparar_monitoramento() a cada 5 min
+  B->>F: POST via pg_net + x-monitor-secret (do Vault)
+  F->>B: confere a senha (monitor_segredo_confere)
+  F->>S: GET (até 10 s, tenta de novo se falhar)
+  F->>B: insert em site_checks
+  B->>B: gatilho atualiza sites.last_* e abre/fecha incidente
+  F-->>F: mudou de estado? avisa no Telegram
+```
+
+## Assistente de IA e conector MCP
+
+```mermaid
+flowchart LR
+  chat[Chat no painel] --> rota["/api/ia/chat (assertAdmin)"]
+  rota -- "ia_ler_chave()" --> vault[(Vault)]
+  rota --> prov[Provedor de IA]
+  prov -- "chama ferramentas" --> rota
+  rota -- "ia_ferramenta (RLS do dono)" --> db[(Postgres)]
+  rota -- "propor_*: só rascunho" --> cartao[Cartão de confirmação]
+  cartao -- "você clica" --> action[Server action]
+  app[Claude / ChatGPT / Cursor] --> mcp["/api/mcp (código pcrm_)"]
+  mcp -- "mcp_ferramenta: confere o hash" --> db
+```
+
+- O chat só **lê** pelas ferramentas; mudanças viram cartões que você confirma.
+- O conector MCP só **lê** e usa a chave publicável mais um código por conexão (só o hash fica no banco).
+- Mais em [Inteligência artificial](ia.md).
+
+## Banco de dados
+
+Tabelas: `profiles`, `settings`, `clients`, `client_notes`, `leads`, `sites`, `contracts` (mensalidades), `charges` (cobranças), `site_checks`, `site_incidents`, `site_checks_daily`, `ia_config`, `mcp_tokens`. Lista de funções e rotinas em [`AGENTS.md`](../AGENTS.md#banco-resumo).
+
+Mudança de banco é sempre **migration nova numerada** em `supabase/migrations/` (a próxima é a `0010`). Ao criar uma, atualize `versao_painel()` e o `VERSAO_ESPERADA` de `scripts/verificar.mjs`.
+
+---
+
+<!-- arquivo: AGENTS.md -->
+
+# Guia para IAs de código: painel de gestão (CRM) para quem vende sites
+
+Este é o guia único para IAs de código (Codex, Cursor e outras leem `AGENTS.md`). O Claude Code chega aqui pelo [`.claude/CLAUDE.md`](.claude/CLAUDE.md), que só importa este arquivo: edite só este.
+
+> **Primeira configuração (colocar o painel no ar do zero)?** Siga [`docs/instalacao/com-ia.md`](docs/instalacao/com-ia.md): roteiro numerado, com o que só a pessoa pode fazer, checagens e problemas comuns. Nunca peça para a pessoa colar segredos no chat. Para conferir a instalação: `npm run verificar`.
+
+Quem usa este projeto são alunos de um curso de criação e venda de sites, montando o próprio painel de gestão. Responda e escreva textos de interface em **português do Brasil**, linguagem simples. A marca padrão é neutra: **"Seu Estúdio"**. Os dados de exemplo são fictícios.
+
+## O que é
+
+- Painel de um dono só para o freelancer de sites: clientes, sites (com monitoramento a cada 5 min), mensalidades e cobranças, funil de vendas, gerador de contrato em PDF, configurações da marca e o "Painel inteligente" (assistente de IA com a chave do próprio dono e conector MCP para Claude, ChatGPT e Cursor).
+- Stack: Next.js 16 (App Router, TypeScript, Turbopack), React 19, Tailwind CSS 4 (sem `tailwind.config`: tokens em `src/app/globals.css`), Supabase (Postgres + Auth + Storage + Edge Functions + pg_cron + pg_net) via `@supabase/ssr`, deploy na Vercel (`gru1`). IA: Vercel AI SDK (`ai`, `@ai-sdk/react`, `@ai-sdk/anthropic|openai|google|deepseek`, `@openrouter/ai-sdk-provider`) e `@modelcontextprotocol/sdk`.
+- No Next 16 o middleware se chama **proxy**: `src/proxy.ts`.
+
+## Comandos
+
+- `npm run dev`, `npm run lint`, `npm test` (testes do modelo do contrato, `node --test`), `npm run build`. Termine toda mudança com lint e build limpos (`rm -rf .next && npm run build` se desconfiar de cache).
+- Supabase local: `npx supabase start`, `npx supabase db reset` (migrations + `supabase/seed.sql`), `npx supabase functions serve`.
+- Dados fictícios: `psql ... -f supabase/exemplo/seed-exemplo.sql`.
+- Prévia estática: `PREVIA_COOKIE="..." node scripts/previa/gerar-previa.mjs` (ver topo do arquivo).
+- `npm run verificar` confere a instalação (sem segredos). `npm run llms` refaz o `docs/llms-full.txt` depois de mudar `docs/llms.txt`, `docs/instalacao/com-ia.md` ou este arquivo.
+- Variáveis em `.env.example`: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O app **não** usa a chave secreta e não deve passar a usar.
+
+## Mapa
+
+Onde cada coisa mora (visão geral com diagramas em [`docs/arquitetura.md`](docs/arquitetura.md)):
+
+- `src/`: o app. `supabase/`: tudo do banco (migrations, função, seed, `exemplo/` e `demo-publica/`). `public/`: imagens servidas. `docs/`: documentação, `docs/imagens/` do README e `docs/design-fonte/` (arte original, não usada pelo app). `scripts/`: `verificar.mjs`, `previa/`, `docs/` (llms-full), `demo-publica/`. `previa/`: prévia estática gerada. `.github/`: modelos, CI, `CONTRIBUTING.md` e `SECURITY.md`. Na raiz ficam só os arquivos que as ferramentas exigem.
+- Documento novo vai em `docs/` e entra no índice `docs/README.md`. Imagem de documentação vai em `docs/imagens/`.
+
+| Caminho | O que faz |
+|---|---|
+| `src/app/(painel)/layout.tsx` | Casca do painel: `requireAdmin()`, gera as cobranças do mês (`rpc gerar_cobrancas`), menu lateral (computador) e barra inferior (celular) |
+| `src/app/(painel)/page.tsx` | Visão geral (indicadores, receita 12 meses, pede atenção, vencimentos, sites, funil) |
+| `src/app/(painel)/clientes/` | Lista, novo, ficha (`[id]`) com sites, mensalidade, cobranças e linha do tempo, editar |
+| `src/app/(painel)/sites/` | Lista com uptime e barras de checagens, novo, detalhe com incidentes, editar |
+| `src/app/(painel)/financeiro/` | Cobranças do mês (`?mes=AAAA-MM&status=`), agenda (`?ver=agenda`), mensalidades (`?ver=mensalidades`), nova avulsa, editar cobrança e mensalidade |
+| `src/app/(painel)/vendas/` | Quadro do funil, novo contato, detalhe com "converter em cliente" |
+| `src/app/(painel)/configuracoes/` | Marca, cor, WhatsApp, Pix, modelo da mensagem, dados para contratos (`ConfigContrato`), 2FA, exportar, IA (`ConfigIA`) e conector MCP (`ConfigConector`) |
+| `src/app/(painel)/contratos/` | Gerador de contrato (`?cliente=` preenche o contratante, `?id=` abre um salvo) e a lista de salvos (`?ver=salvos`: abrir, duplicar, excluir) |
+| `src/app/entrar`, `src/app/criar-conta` | Login (com 2FA e "manter conectado") e criação da conta do dono (só enquanto `cadastro_aberto()`) |
+| `src/app/api/exportar/route.ts` | Exportação JSON (tudo) e CSV (por tabela). Confere `is_admin` |
+| `src/app/api/ia/chat/route.ts` | Conversa do assistente: `assertAdmin()`, lê a chave com `rpc ia_ler_chave` (na demo, vem do cabeçalho `x-ia-chave`, com limite por IP), `streamText` com `stopWhen: isStepCount(6)` e tempo limite de 55 s |
+| `src/app/api/mcp/route.ts`, `api/mcp/[token]/route.ts` | Conector MCP (Streamable HTTP, sem sessão, respostas JSON). Código pelo `Authorization: Bearer` ou no caminho. Fora do proxy de sessão |
+| `src/lib/ia/` | `provedores.ts` (lista e modelos sugeridos), `modelo.ts` (`criarModelo`), `ferramentas.ts` (ferramentas do chat), `sistema.ts` (instruções), `erros.ts` (`erroAmigavel`), `exemplos.ts` (conversas prontas da demo) |
+| `src/lib/mcp/servidor.ts` | `atenderMCP`: confere o código (`rpc mcp_ferramenta '_verificar'`), registra as ferramentas de leitura e `rascunho_cobranca` |
+| `src/components/ia/` | `Assistente` (`<dialog>` com `useChat`, saudação, chips das ferramentas, cartões de confirmação, chave da demo), `CarregarAssistente` (baixa o chat só ao abrir), `LancadorAssistente` (robô flutuante), `BotaoAssistente` (atalho da lateral), `Robo` (avatar com poses `normal|acenando|pensando|feliz`, imagens em `public/assistente/`), `Markdown` (markdown mínimo e seguro, sem HTML) |
+| `src/lib/contrato/modelo.ts` | **Fonte única do texto do contrato**, sem importar nada do app (vai ser copiado para outro projeto): cláusulas, `montarContrato` (blocos com lacunas), `estadoDosCampos`/`progresso`, por extenso (valores, números, datas), CPF/CNPJ, máscaras, `textoDoContrato`, `nomeDoArquivo`. Testes em `modelo.test.mts` |
+| `src/components/contratos/` | `EditorContrato` (etapas, progresso, papel ao vivo, folha no celular), `PapelContrato` (prévia A4 com lacunas clicáveis), `ContratoPdf` (PDF com `@react-pdf/renderer`, importado só no clique; fonte Tinos em `public/fontes/`) |
+| `src/lib/actions/*.ts` | Server actions (`"use server"`). Toda escrita começa com `assertAdmin()`, valida com `util.ts` e termina em `revalidar()` |
+| `src/lib/supabase/` | `server.ts` (com cookies), `client.ts` (navegador), `proxy.ts` (sessão + proteção de todas as rotas), `admin-guard.ts` (`requireAdmin`/`assertAdmin`), `remember.ts` (sessão de 90 dias), `env.ts` |
+| `src/lib/format.ts` | Dinheiro (centavos), datas em pt-BR, fuso de Brasília (`hojeISO`) |
+| `src/lib/whatsapp.ts` | `linkWhatsApp`, `preencherModelo`, `preencherModeloEmTrechos` (marca o que veio de variável), `mensagemCobranca` |
+| `src/components/whatsapp/ConversaWhatsApp.tsx` | Prévia fiel do WhatsApp (`ConversaWhatsApp`: cabeçalho, papel de parede, balão, hora e tiques) e `BalaoWhatsApp` (só o balão; usado também no cartão de cobrança do assistente) |
+| `src/lib/tema.ts` | Cor padrão, cor do texto sobre a cor principal, paleta sugerida |
+| `src/lib/monitor.ts` | Checagem do botão "Testar agora" (mesma regra da Edge Function) |
+| `src/lib/marca.ts` | `lerMarca()` (pública) e `lerSettings()` (admin) |
+| `src/lib/types.ts` | Tipos, etapas do funil, formas de pagamento, `situacao()` (atrasado = pendente vencido) |
+| `src/components/ui.tsx` | Peças sem estado: `Cabecalho`, `Cartao`, `Numero`, `Selo`, `Vazio`, `Avatar`, `StatusSite`, `Aviso`, `Abas`, `Campo`, `LinkBotao` |
+| `src/components/Selecao.tsx`, `src/components/MenuAcoes.tsx` | Seleção (no lugar do `<select>`) e menu de ações "⋮", acessíveis (WAI-ARIA combobox/listbox e menu button) |
+| `src/components/Formulario.tsx` | `Formulario` (useActionState), `BotaoEnviar`, `BotaoConfirmar` (exclusão em dois passos), `CampoDinheiro` |
+| `src/components/Icone.tsx` | Ícones de traço. `ANIMADOS` = microanimações (Motion, `LazyMotion`), disparadas pelo hover/foco do link ou botão pai; `tocar` toca uma vez (menu ativo); `animado={false}` desliga |
+| `src/components/Icone3D.tsx` | Ícones 3D (`public/icones-3d/<nome>.webp`): mapa `ICONES_3D`, presets de hover `ANIMACOES`, `ANIMAR_PADRAO`. Movimentos em `globals.css` (`i3d-`) |
+| `src/components/movimento/` | `AnimadorEntrada` (GSAP + MutationObserver revela todo `[data-entra]`), `AnimadorIcones` (inclinação 3D pelo cursor), `NumeroAnimado` (contagem) |
+| `src/components/sites/` | `SaudeSites` (escolhe 3D ou SVG), `Cidade3D` (Three.js/react-three-fiber, import dinâmico), `CidadeIsometrica` (SVG no servidor), `tipos.ts` |
+| `src/components/graficos/` | `kit.tsx` (GraficoBarras, BarrasHorizontais, Rosca, GraficoLinha, BarrasDuplas: SVG próprio, GSAP, dica, tabela oculta), `BarrasChecagens`, `LinhaIncidentes` |
+| `supabase/migrations/0001..0010` | Base e acesso, clientes e vendas, sites e financeiro, monitoramento e cron, storage, gráficos (agregações), trava de contas anônimas, IA e conector, nome do assistente e `versao_painel()`, contrato (dados do contratado e do contratante, `contratos_gerados`). Rodar em ordem |
+| `docs/instalacao/com-ia.md`, `docs/llms.txt`, `docs/llms-full.txt` | Roteiro de primeira configuração para IAs e o índice do projeto (convenção llms.txt; `llms-full.txt` é gerado por `scripts/docs/gerar-llms.mjs`) |
+| `docs/` | `README.md` (índice), `instalacao/` (passo a passo, com IA, no computador), `arquitetura.md`, `seguranca.md`, `ia.md`, `personalizar.md`, `limites-e-perguntas.md`, `demo-publica.md` |
+| `scripts/verificar.mjs` | `npm run verificar`: confere `.env.local`, conexão, `versao_painel()`, conta do dono e a função `monitorar` |
+| `supabase/functions/monitorar/index.ts` | Edge Function (Deno) que testa os sites e avisa no Telegram |
+| `supabase/exemplo/seed-exemplo.sql` | Dados fictícios com datas relativas a hoje. `.prints/` (prints de verificação) é local e ignorado |
+| `supabase/demo-publica/` | Só da demonstração aberta: `demo-modo.modelo.sql` (fonte), `demo-modo.sql` e `instalar-demo.sql` (gerados por `scripts/demo-publica/gerar-demo-sql.mjs`). Nunca entra na instalação do aluno |
+| `previa/` | Prévia estática gerada por `scripts/previa/gerar-previa.mjs` (capa, CSS e JS próprios em `scripts/previa/modelo/`). Não é usada pelo app; não edite à mão |
+| `.github/` | Modelos de issue (bug, sugestão) e PR, `workflows/ci.yml` (lint, testes, links e build), `CONTRIBUTING.md`, `SECURITY.md` |
+
+## Banco (resumo)
+
+`profiles` (só `admin`), `settings` (linha única `id = 1`; inclui `assistant_name`), `clients`, `client_notes`, `leads`, `sites` (campos `last_*` preenchidos por gatilho), `contracts` (mensalidades), `charges` (cobranças; status `pendente|pago|cancelada`; atrasado é calculado), `site_checks`, `site_incidents`, `site_checks_daily`, `ia_config` (linha única: provedor, modelo, id do segredo no Vault, 4 últimos caracteres), `mcp_tokens` (nome, hash SHA-256, 4 últimos, último uso, revogado em), `contratos_gerados` (cliente, `dados` jsonb no formato `DadosContrato`, status `rascunho|completo`). Para o contrato: `settings.business_*` (o contratado) e `clients.person_type`, `address`, `representative` (o contratante).
+
+Funções: `is_admin()`, `cadastro_aberto()`, `marca_publica()`, `hoje()`, `gerar_cobrancas(mes)`, `receita_mensal(meses)`, `converter_lead(id)`, `sites_uptime()`, `checagens_recentes(limite)`, `fluxo_caixa(antes, depois)`, `mrr_mensal(meses)`, `serie_resposta(site, periodo)`, `disparar_monitoramento()`, `limpar_checagens()`, `monitor_segredo_confere(segredo)`, `ia_salvar(provedor, modelo, chave)`, `ia_remover_chave()`, `ia_ler_chave()`, `ia_ferramenta(nome, args)`, `mcp_criar_token(nome)`, `mcp_revogar_token(id)`, `mcp_ferramenta(codigo, nome, args)`, `versao_painel()` (número da última migration; **atualize ao criar migration nova** e o `VERSAO_ESPERADA` de `scripts/verificar.mjs`).
+
+Cron (`cron.job`): `monitorar-sites` (*/5), `gerar-cobrancas` (diário), `limpar-checagens` (diário). Segredos do monitoramento no Vault: `monitor_url`, `monitor_secret`. Telegram: segredos da função `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+
+## Convenções
+
+- Textos de interface em pt-BR, tom direto, **sem emoji** (use `Icone` ou `Icone3D`).
+- Tailwind com os tokens do tema: `bg-bg`, `bg-surface`, `bg-surface-2`, `text-ink`, `text-ink-2`, `text-ink-3`, `border-line`, `bg-primary`, `text-on-primary`, `text-primary-text`, `bg-primary-soft`, `text-good|bad|warn` e `bg-good-bg|bad-bg|warn-bg`. Classes próprias em `globals.css` (`@layer components`): `btn btn-primary|secondary|ghost|danger|whatsapp`, `btn-sm`, `btn-icon`, `input`, `label`, `hint`, `card`, `num`, `skeleton`, `aparece`. Siga o visual existente antes de inventar estilo novo.
+- Cores sempre por token. Nunca hex solto em componente (exceções: a paleta sugerida em `tema.ts` e as cores do WhatsApp, só como variáveis `--wa-*` em `globals.css`, nos temas claro e escuro). A cor da marca é `--brand`; o resto deriva dela.
+- Componentes de servidor por padrão; `"use client"` só com estado ou evento.
+- Mobile primeiro: alvos de toque de 44px, nada de rolagem horizontal da página, conteúdo acima da barra inferior (`pb-28` no `main`).
+- **Dinheiro sempre em centavos** (inteiro). Ler com `parseCentavos`, mostrar com `brl`/`brlRedondo`. Nunca `float` para dinheiro.
+- Datas sem hora são texto `AAAA-MM-DD` (use as funções de `format.ts`, que não sofrem com fuso).
+- Estados vazios ensinam o que fazer (componente `Vazio`). Exclusão no topo de uma página com `BotaoConfirmar`; ações de uma linha ("⋮") com `MenuAcoes` (confirmação dentro do menu).
+- **Nunca use `<select>` nativo nem menus nativos: use `Selecao` e `MenuAcoes`.** `Selecao` (`src/components/Selecao.tsx`) é o combobox acessível com busca acima de 8 opções, folha no celular e input escondido com `name`/`required` para as server actions. `MenuAcoes` (`src/components/MenuAcoes.tsx`) é o menu "⋮" (popover, folha no celular). Os dois abrem em portal e funcionam dentro de `<dialog>`.
+- **Movimento:** entrada = `data-entra` no elemento (nada de animação própria por tela). Transições de 150 a 500 ms, só `transform`/`opacity` (nunca largura, altura, margem). Tudo precisa respeitar `prefers-reduced-motion` (o `<html>` só recebe `data-anima` sem ele). O conteúdo nunca depende de JavaScript para aparecer (a prévia estática não tem JS).
+- **Gráficos:** use o `kit.tsx`; páginas do servidor passam dados e nomes de formato (`eixo="brl"`), nunca funções. Agregação pesada vai para função SQL (a API corta em 1000 linhas).
+- **Peso:** biblioteca grande só com `next/dynamic` e só na tela que usa (ver `SaudeSites`).
+
+## Cuidados (não quebre isto)
+
+1. **RLS é a segurança real.** Não desative RLS, não crie política `using (true)`, não use a chave secreta no front. Tabela nova = `enable row level security` + política `for all to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))`. Mudança de banco = **migration nova numerada** (a próxima é `0011_...sql`); nunca edite as que já rodaram em produção.
+2. **Um dono só.** O gatilho `handle_new_user` recusa contas depois da primeira. Não remova; não crie tela de cadastro que pule `cadastro_aberto()`.
+3. **2FA:** `is_admin()` exige `aal2` quando há fator verificado. Não contorne.
+4. **Server actions** começam com `assertAdmin()`, validam tudo no servidor (`lib/actions/util.ts`) e chamam `revalidar()`. Imagens só do bucket `marca` (`imagem()` confere a URL).
+5. **Cobranças não duplicam:** a restrição `charges_contrato_mes_unico (contract_id, competencia)` + `on conflict do nothing` em `gerar_cobrancas`. Não troque por "apagar e recriar". Mensalidade do mês é **cancelada**, nunca apagada (senão o gerador cria de novo).
+6. **Monitoramento:** o status do site vem do gatilho de `site_checks`. Para registrar uma checagem, insira em `site_checks`; não atualize `sites.last_*` à mão. A Edge Function é publicada com `verify_jwt = false` e confere `x-monitor-secret` contra o Vault; não remova essa conferência.
+7. **Funções `security definer`** têm `set search_path = ''` e `revoke` de `anon`/`authenticated` quando não são para o navegador. Mantenha o padrão.
+8. **CSP** em `next.config.ts`: domínio novo de script, imagem ou fonte precisa ser liberado lá.
+9. **Sem dados reais** no repositório: exemplos usam nomes fictícios, telefones `55119000000xx`, e-mails `.exemplo` e sites `example.com/org/net`, `iana.org` ou `.invalid`.
+10. Não comite `.env.local` nem chaves.
+11. **IA nunca grava sozinha.** Ferramenta nova do assistente que muda dados = `propor_*` que devolve um rascunho; a gravação acontece no cartão de confirmação, por uma server action com `assertAdmin()`. Pelo MCP, só leitura (`readOnlyHint`).
+12. **Uma implementação das consultas:** ferramenta de leitura nova entra em `public.ia_ferramenta` (migration nova) e é registrada nos dois lugares, `src/lib/ia/ferramentas.ts` e `src/lib/mcp/servidor.ts`. `ia_ferramenta` é `security invoker` (RLS vale no chat); o MCP passa por `mcp_ferramenta` (`security definer`, confere o hash do código).
+13. **Chave de IA:** nunca devolva a chave ao navegador, nunca faça `console.log` dela nem de cabeçalhos da requisição, nunca a coloque em `NEXT_PUBLIC_*`. Ela só sai do Vault por `ia_ler_chave()` dentro de rota ou action do servidor.
+14. **Contrato:** o texto das cláusulas fica só em `src/lib/contrato/modelo.ts`, palavra por palavra (mude ali, nunca na tela ou no PDF). Esse arquivo não importa nada do app. Mudou a lógica? Rode `npm test` e ajuste `modelo.test.mts`. O PDF precisa do CSP com `'wasm-unsafe-eval'` e `connect-src data:` (motor de layout em WebAssembly).
+
+## Pedidos de exemplo (para copiar e adaptar)
+
+- "Adicione o campo **Instagram** no cadastro de clientes: migration nova com a coluna, campo no formulário, validação na action e exibição na ficha."
+- "Crie um filtro por **plataforma de hospedagem** na tela Sites, por link (`?plataforma=`), seguindo o componente `Abas`."
+- "Mude a **mensagem padrão de cobrança** para um tom mais formal e mostre o nome do site nela (`{site}`), atualizando `CAMPOS_MODELO` e `preencherModelo`."
+- "Adicione a etapa **Reunião marcada** no funil entre conversa e proposta: migration alterando o `check` de `leads.stage`, `ETAPAS` em `types.ts` e o quadro."
+- "Mostre no topo da Visão geral a **meta de faturamento do mês** configurável em Configurações (coluna nova em `settings`)."
+- "Troque o tempo de checagem dos sites de 5 para **10 minutos**" (migration nova com `cron.schedule('monitorar-sites', '*/10 * * * *', ...)`).
+- "Crie a ferramenta do assistente **contratos_vencendo** (mensalidades que terminam nos próximos 30 dias): caso novo em `ia_ferramenta` numa migration `0011`, registro em `ferramentas.ts` e em `mcp/servidor.ts`, rótulo do chip em `Assistente.tsx`."
+- "Avise no Telegram também quando uma **cobrança atrasar**" (rotina nova no cron chamando uma Edge Function; token só como segredo da função).

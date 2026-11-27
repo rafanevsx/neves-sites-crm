@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dúvida de instalação
+    url: https://github.com/d1g4odev/painel-crm-sites/blob/main/docs/limites-e-perguntas.md
+    about: Veja as perguntas frequentes e o passo a passo antes de abrir uma issue.
+  - name: Ver a demonstração
+    url: https://painel-open-source.vercel.app
+    about: O painel funcionando, sem login.

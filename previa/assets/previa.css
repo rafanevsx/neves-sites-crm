@@ -1,0 +1,874 @@
+/* Só da prévia estática (não entra no app). Fonte deste arquivo: scripts/previa/modelo/previa.css */
+
+/* ------------------------------------------------------------------ páginas internas */
+.previa-faixa {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 16px;
+  background: color-mix(in oklab, var(--brand) 12%, var(--surface));
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: center;
+}
+.previa-faixa a {
+  color: var(--primary-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.previa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 88px;
+  z-index: 60;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  box-shadow: var(--shadow-pop);
+  animation: aparece 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  .previa-toast {
+    bottom: 24px;
+  }
+}
+
+/* ------------------------------------------------------------------ capa (index.html) */
+.capa {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+.capa-moldura {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  max-width: 1320px;
+  margin: 0 auto;
+  overflow-x: clip; /* as telas em perspectiva não podem criar rolagem para o lado */
+  padding: clamp(14px, 2.2dvh, 24px) clamp(16px, 3vw, 40px) clamp(14px, 2.4dvh, 26px);
+  gap: clamp(12px, 2.4dvh, 28px);
+}
+
+/* topo */
+.capa-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.capa-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.capa-marca-nome {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.capa-aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.capa-aviso-ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.capa-topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.capa-tema {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.capa-tema button {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 150ms, color 150ms;
+}
+.capa-tema button[aria-checked="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+.capa-git {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  background: var(--surface);
+  transition: background-color 150ms;
+}
+.capa-git:hover {
+  background: var(--surface-2);
+}
+.capa-git svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* meio */
+.capa-meio {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 64px);
+  min-height: 0;
+}
+.capa-titulo {
+  margin: 0;
+  font-size: clamp(34px, min(4.3vw, 6.4dvh), 60px);
+  line-height: 1.02;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.capa-titulo-marca {
+  color: var(--primary-text);
+  transition: color 300ms;
+}
+.capa-sub {
+  margin: clamp(10px, 1.8dvh, 18px) 0 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.55;
+}
+
+/* kit da marca */
+.kit {
+  margin-top: clamp(14px, 2.6dvh, 28px);
+  padding: 14px 16px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-pop);
+  max-width: 520px;
+}
+.kit-titulo {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.kit-linha {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.slot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.slot-vazio,
+.slot img {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.slot-vazio {
+  border: 1.5px dashed color-mix(in oklab, var(--brand) 55%, var(--line-2));
+  background: color-mix(in oklab, var(--brand) 7%, var(--surface));
+  color: var(--primary-text);
+  transition: background-color 150ms, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.slot-vazio svg {
+  width: 22px;
+  height: 22px;
+}
+.slot-foto .slot-vazio,
+.slot-foto img {
+  border-radius: 50%;
+}
+.slot:hover .slot-vazio {
+  background: color-mix(in oklab, var(--brand) 14%, var(--surface));
+  transform: translateY(-1px);
+}
+.slot:focus-within .slot-vazio,
+.slot:focus-within img {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.slot-rotulo {
+  font-size: 12px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.slot-mini .slot-vazio,
+.slot-mini img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.slot-mini .slot-vazio {
+  border: 0;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.kit-nome {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.kit-nome .slot-rotulo {
+  order: 2;
+  justify-self: center;
+}
+.kit-nome input {
+  min-height: 56px;
+  width: 100%;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px dashed color-mix(in oklab, var(--brand) 55%, var(--line-2));
+  background: color-mix(in oklab, var(--brand) 5%, var(--surface));
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.kit-nome input::placeholder {
+  color: var(--ink-3);
+}
+.kit-nome input:focus {
+  outline: none;
+  border-style: solid;
+  border-color: var(--brand);
+}
+.kit-cores {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.kit-cores .slot-rotulo {
+  margin-right: auto;
+}
+.kit-cores button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kit-cores button:hover {
+  transform: scale(1.1);
+}
+.kit-cores button[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c);
+}
+
+/* ações */
+.capa-acoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: clamp(14px, 2.6dvh, 28px);
+}
+.capa-cta {
+  min-height: 50px;
+  padding: 0 22px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.capa-cta svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.capa-cta:hover svg {
+  transform: translateX(3px);
+}
+.capa-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 4px;
+}
+.capa-link:hover {
+  text-decoration-color: var(--ink);
+}
+.capa-mit {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* palco com as telas reais */
+.palco {
+  position: relative;
+  height: clamp(300px, 60dvh, 600px);
+  perspective: 1800px;
+  perspective-origin: 30% 40%;
+}
+.palco-fundo {
+  position: absolute;
+  inset: 4% 0 0 8%;
+  border-radius: 24px;
+  background:
+    url(../img/textura/grao.png),
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--brand) 55%, white) 0%, transparent 55%),
+    linear-gradient(150deg, var(--brand), color-mix(in oklab, var(--brand) 70%, black));
+  background-size: 128px 128px, auto, auto;
+  transition: background 400ms;
+}
+.tela {
+  position: absolute;
+  display: block;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18), 0 28px 50px -24px rgb(0 0 0 / 0.55);
+  backface-visibility: hidden;
+  animation: tela-entra 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tela-tras {
+  width: 74%;
+  top: 0;
+  right: 0;
+  transform: rotateY(-20deg) rotateX(7deg) rotateZ(1.5deg) translateZ(-120px);
+  filter: brightness(0.92);
+  animation-delay: 60ms;
+  --entra-de: translate3d(30px, -10px, -160px) rotateY(-26deg);
+}
+.tela-frente {
+  width: 80%;
+  bottom: 6%;
+  left: 2%;
+  transform: rotateY(-16deg) rotateX(6deg) rotateZ(-0.5deg);
+  animation-delay: 180ms;
+  --entra-de: translate3d(-24px, 30px, 0) rotateY(-24deg);
+}
+.tela-cel {
+  width: 21%;
+  bottom: -3%;
+  right: 7%;
+  border-radius: 18px;
+  transform: rotateY(-10deg) rotateZ(3deg) translateZ(60px);
+  animation-delay: 320ms;
+  --entra-de: translate3d(0, 50px, 60px) rotateZ(8deg);
+}
+@keyframes tela-entra {
+  from {
+    opacity: 0;
+    transform: var(--entra-de);
+  }
+}
+.so-escuro {
+  display: none;
+}
+[data-theme="dark"] .so-escuro {
+  display: block;
+}
+[data-theme="dark"] .so-claro {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .so-escuro {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .so-claro {
+    display: none;
+  }
+}
+.flutua {
+  position: absolute;
+  width: clamp(48px, 6vw, 84px);
+  height: auto;
+  filter: var(--shadow-icon);
+  animation: flutua 6s ease-in-out infinite;
+  pointer-events: none;
+}
+.f1 { top: -4%; left: 6%; animation-delay: -1s; }
+.f2 { top: 34%; right: 0; animation-delay: -3s; width: clamp(44px, 5vw, 70px); }
+.f3 { bottom: 2%; left: -2%; animation-delay: -2s; width: clamp(40px, 4.4vw, 64px); }
+.f4 { top: -6%; right: 30%; animation-delay: -4.5s; width: clamp(40px, 4.2vw, 60px); }
+@keyframes flutua {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-10px) rotate(-4deg); }
+}
+
+/* escolha da tela */
+.telas {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.telas-titulo {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.telas ul {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.telas a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 11px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.15;
+  transition: background-color 150ms, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.telas a:hover {
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+.telas a:hover img {
+  transform: translateY(-2px) rotate(-6deg) scale(1.06);
+}
+.telas img {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  filter: var(--shadow-icon);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* telas médias */
+@media (max-width: 1180px) {
+  .telas {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px;
+  }
+  .telas ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* celular e tablet: uma coluna */
+@media (max-width: 860px) {
+  .capa-moldura {
+    grid-template-rows: auto auto auto;
+  }
+  .capa-meio {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .palco {
+    order: -1;
+    height: clamp(190px, 52vw, 360px);
+  }
+  .capa-topo {
+    flex-wrap: wrap;
+  }
+  .capa-aviso {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .capa-topo-acoes .capa-git span {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .capa-moldura {
+    gap: 14px;
+  }
+  .palco {
+    height: clamp(170px, 46vw, 230px);
+  }
+  .capa-titulo {
+    font-size: 30px;
+  }
+  .capa-sub {
+    margin-top: 8px;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .kit {
+    margin-top: 14px;
+    padding: 12px 12px 12px;
+  }
+  .kit-titulo {
+    margin-bottom: 10px;
+  }
+  .kit-cores {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .capa-acoes {
+    margin-top: 14px;
+    gap: 4px 16px;
+  }
+  .telas {
+    padding: 10px 8px;
+  }
+  .telas-titulo {
+    padding-left: 6px;
+  }
+  .telas ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .telas a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 64px;
+    padding: 6px 2px;
+    font-size: 11.5px;
+    text-align: center;
+  }
+  .telas img {
+    width: 30px;
+    height: 30px;
+  }
+  .kit-linha {
+    gap: 10px;
+  }
+  .slot-vazio,
+  .slot img,
+  .kit-nome input {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+  }
+  .kit-nome input {
+    width: 100%;
+  }
+  .kit-cores button {
+    width: 32px;
+    height: 32px;
+  }
+  .capa-acoes .capa-cta {
+    width: 100%;
+  }
+  .tela-tras {
+    display: none !important;
+  }
+  .tela-frente {
+    width: 88%;
+  }
+  .tela-cel {
+    width: 26%;
+  }
+  .capa-tema button {
+    padding: 0 8px;
+  }
+}
+
+
+/* crédito do autor e botão de baixar o projeto (capas e pop-up) */
+.capa-autor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(10px, 1.8dvh, 18px);
+  padding: 5px 12px 5px 5px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  transition: box-shadow 150ms, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.capa-autor:hover {
+  box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-pop);
+  transform: translateY(-1px);
+}
+.capa-autor strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.capa-autor-x {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+}
+.capa-autor-x svg {
+  width: 13px;
+  height: 13px;
+}
+.capa-baixar {
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 35%, transparent);
+  transition: box-shadow 200ms, transform 150ms, background-color 150ms;
+}
+.capa-baixar:hover {
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--brand) 45%, transparent);
+}
+.capa-baixar svg {
+  width: 19px;
+  height: 19px;
+}
+.capa-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  width: 100%;
+}
+@media (max-width: 560px) {
+  .capa-acoes .capa-baixar {
+    width: 100%;
+  }
+  .capa-autor {
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+}
+
+/* telas baixas (ex.: 1280x720): aperta os respiros para caber sem rolar */
+@media (min-width: 861px) and (max-height: 760px) {
+  .capa-autor { margin-bottom: 8px; padding-top: 3px; padding-bottom: 3px; }
+  .capa-sub { margin-top: 8px; }
+  .kit { margin-top: 12px; padding-top: 11px; padding-bottom: 12px; }
+  .kit-titulo { margin-bottom: 8px; }
+  .kit-cores { margin-top: 10px; padding-top: 9px; }
+  .capa-acoes { margin-top: 12px; }
+  .capa-cta, .capa-baixar { min-height: 46px; }
+}
+
+/* aviso do topo: fica acima do palco e, em tela pequena, usa o texto curto */
+.capa-topo {
+  position: relative;
+  z-index: 2;
+}
+.aviso-curto {
+  display: none;
+}
+@media (max-width: 480px) {
+  .aviso-longo {
+    display: none;
+  }
+  .aviso-curto {
+    display: inline;
+  }
+  .palco {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tela,
+  .flutua {
+    animation: none !important;
+  }
+}
+
+/* ===================================================================== pop-up de boas-vindas (modo demonstração) */
+/* mesma folha do app: src/app/globals.css (mude nos dois) */
+.boas-vindas {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+  overflow: auto;
+}
+.boas-vindas::backdrop {
+  background: rgb(10 10 16 / 0.5);
+  backdrop-filter: blur(3px);
+}
+.boas-vindas[open] {
+  animation: bv-entra 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.boas-vindas[open]::backdrop {
+  animation: bv-fundo 260ms ease-out;
+}
+@keyframes bv-entra {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+@keyframes bv-fundo {
+  from { opacity: 0; }
+}
+.bv-corpo {
+  position: relative;
+  padding: 28px 26px 24px;
+}
+.bv-fechar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink-3);
+  transition: background-color 150ms, color 150ms;
+}
+.bv-fechar:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.bv-fechar svg {
+  width: 18px;
+  height: 18px;
+}
+.bv-icone {
+  margin-bottom: 10px;
+}
+.bv-titulo {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.bv-texto {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.bv-texto p {
+  margin: 0;
+}
+.bv-acoes {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.bv-acoes .btn {
+  width: 100%;
+  min-height: 48px;
+}
+.bv-acoes .btn svg {
+  width: 18px;
+  height: 18px;
+}
+.bv-autor {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.bv-autor a {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+/* celular: vira painel que sobe de baixo */
+@media (max-width: 560px) {
+  .boas-vindas {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 92dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .boas-vindas[open] {
+    animation-name: bv-sobe;
+  }
+  .bv-corpo {
+    padding: 24px 20px 20px;
+  }
+}
+@keyframes bv-sobe {
+  from { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boas-vindas[open],
+  .boas-vindas[open]::backdrop {
+    animation: none;
+  }
+}
+
+.previa-faixa button,
+.capa-sobre {
+  color: var(--primary-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 32px;
+}
+.capa-sobre {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
